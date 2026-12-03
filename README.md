@@ -1,67 +1,93 @@
-# AI Study Gen 
-### Specification and Techincal Plan
+# AI Study
+Overview
 
-## Planned WebPages
-### 1. Auth:
-    - Login
-    - registration
-    - session handling 
-### 2. Homepage/DashBoard
-    - overview 
-    - daily recap 
-    - assignment priority tracker 
-    - quick-start study decks 
-    - analysis visual (UI - Stretch)
-### 3. Study 
-    - Spaced Repitition flashcard interface 
-    - active recall session (OPEN TO IDEAS)
-    - Study Timer (promodo)
-### 4. AI Chat 
-    #### (NOTE NOT AN MVP < AI for "dynamic" flashcards is> --- in other words ai is a backend function and will be updating flashcards inside the "STUDY" Page)
-    - conversational study assistant 
-    - contextual Q&A over notes
-### 5. Upload/Input (upload)
-    - Batch text/note
-    - Live card preview & single key-value staging: preview front/back pairs as they get generated or entered, compiling an in-memory reference file the client validates before hitting the database
-    - Validation checks for empty fields, duplicate terms, character limits, and validates that Ollama returned valid JSON arrays matching the exact card schema before saving
-    - Ollama card generation 
+## AI Study is a MERN-stack study platform designed to help students create, organize, and review flashcards using AI-assisted generation. The application focuses on reducing study preparation time while providing a structured environment for active recall and long-term retention.
 
-### 6. Analysis/Analytics
-    - Retention rates
-    - Study Streak
-    - Completetion metrics
-    - Session History
+-Planned Pages
+1. Authentication
+User login
+User registration
+Guest access
+Session handling
+2. Dashboard
+Study deck overview
+Recently created decks
+Quick access to study materials
+3. Study
+Flashcard review interface
+Active recall workflow
+Deck progress tracking
+4. Create Deck
+Manual flashcard creation
+Batch text input
+AI-generated flashcards using Ollama
+Flashcard preview before saving
+Core Features
+Authentication
 
-### Reversible Navigation: Users can safely exit any active workflow with zero state locking or accidental data loss. (e.g., leaving a session with a Pomodoro timer active at T - 04:15
+Users may log in, register, or continue as a guest. Sessions are maintained to provide access to saved study materials.
 
+##Flashcard Generation
 
+Users can enter notes or study material and generate structured flashcards using a locally hosted Ollama model.
 
-## Executive Summary and Obetective 
-### 1. Scope of the System Architechture
+##Flashcard Management
 
-- Stack: MERN (MongoDB, Express, React, Node.js).
+**Users can:**
 
-- Database Design: Referencing Mongoose schemas (separate collections for Decks and Cards rather than unbounded nesting).
+*Create decks*
+*Save decks*
+*Edit decks*
+*Delete decks*
+*Organize study materials*
+*Study Interface*
 
-- AI Pipeline: Local Ollama backend for zero-cost, local flashcard generation and conversational study support.
+## Users review flashcards using active recall techniques through an interactive study environment.
 
-### 2. Functional Requirements
-- Batch Input & Generation: Client validates raw batch text, feeds it to the local Ollama endpoint via Express, parses structured JSON, and previews cards before persistence.
+## System Architecture
+### Technology Stack
+MongoDB
+Express.js
+React
+Node.js
+Ollama (Local AI Model)
+Data Model
 
-- Spaced Repetition System (SRS): Interval tracking based on card ratings (e.g., Easy, Medium, Hard) to schedule next review timestamps.
+The application stores:
 
-- Assignment Priority Tracker: Dashboard task queue sorted by due date and difficulty/weight.
+Users
+Decks
+Flashcards
 
-- Study Timer: Integrated focus timer (Pomodoro/stopwatch) attached to study sessions.
+using separate Mongoose schemas and referenced collections.
 
-- Interactive AI Chat: Context-grounded assistant for concept breakdown and active recall testing.
+AI Pipeline
 
-- Progress Analytics: Visual summaries of cards reviewed, retention accuracy, and daily time logged.
+User input is processed by an Ollama-powered backend service which generates structured flashcard content before persistence to the database.
 
-### 3. Non-Functional Requirements
+Functional Requirements
+User authentication and session management
+Deck creation and management
+Flashcard generation from text input
+Flashcard persistence using MongoDB
+Active recall study sessions
+Input validation and error handling
+Non-Functional Requirements
+Performance
 
-- Performance: Generation batch processing and UI preview feedback under acceptable local latency constraints.
+The system should provide responsive study workflows and acceptable local AI generation times.
 
-- Data Integrity: Strict Mongoose validation and schema references preventing orphaned cards.
+Data Integrity
 
-- Security & Auth: Secure JWT or session-based user authentication protecting user decks and notes.
+All user, deck, and flashcard data is validated through Mongoose schemas before persistence.
+
+Security
+
+Authentication and protected routes ensure users can only access their own study materials.
+
+Future Enhancements
+Study analytics
+Retention metrics
+Assignment priority tracking
+Pomodoro timer integration
+Context-aware AI study assistant
