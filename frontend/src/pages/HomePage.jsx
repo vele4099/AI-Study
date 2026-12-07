@@ -22,11 +22,11 @@ export default function HomePage({ onNavigateToStudy }) {
         </div>
         <div className="dashboard-card">
           <h3>Daily Review</h3>
-          <p>0 cards scheduled for review today. Keep your streak active.</p>
+          <p>Spaced repetition scheduling is planned.</p>
         </div>
         <div className="dashboard-card">
           <h3>AI Engine</h3>
-          <p>Local Ollama instance ready for structured card generation.</p>
+          <p>AI generation is planned but not connected yet.</p>
         </div>
       </section>
     </main>
