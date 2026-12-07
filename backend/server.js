@@ -1,41 +1,46 @@
-import express from "express";
-import cors from "cors";
-import dotenv from "dotenv";
-import mongoose from "mongoose";
+import express from 'express';
+import cors from 'cors';
+import dotenv from 'dotenv';
+import mongoose from 'mongoose';
+import cookieParser from 'cookie-parser';
+import authRoutes from './routes/auth.js';
+import flashcardRoutes from './routes/flashcards.js';
+import User from './models/User.js';
+import Flashcard from './models/Flashcard.js';
 
-// Load environment variables from backend/.env
 dotenv.config();
-
 const app = express();
-
-// Global Middleware
-app.use(cors());
-app.use(express.json());
-
-// Database Connection
-const connectDB = async () => {
-  try {
-    const connStr = process.env.DB_URI;
-    if (!connStr) {
-      throw new Error("DB_URI is not defined in your .env file.");
-    }
-    await mongoose.connect(connStr);
-    console.log("MongoDB connected successfully");
-  } catch (err) {
-    console.error("Database connection error:", err.message);
-    process.exit(1);
+const origin = process.env.FRONTEND_URL || 'http://localhost:5173';
+app.use(cors({ origin, credentials: true }));
+app.use(express.json({ limit: '32kb' }));
+app.use(cookieParser());
+app.use('/api', (req, res, next) => {
+  res.set('Cache-Control', 'no-store');
+  // Reject cross-origin state changes (including login and logout).
+  if (!['GET', 'HEAD', 'OPTIONS'].includes(req.method) && req.get('Origin') !== origin) {
+    return res.status(403).json({ message: 'Request origin not allowed.' });
   }
-};
-
-connectDB();
-
-// Health Check Route
-app.get("/api/health", (req, res) => {
-  res.status(200).json({ status: "online", timestamp: new Date().toISOString() });
+  next();
 });
 
-// Start Server
-const PORT = process.env.PORT || 5000;
-app.listen(PORT, () => {
-  console.log(`Backend server running on http://localhost:${PORT}`);
+app.get('/api/health', (req, res) => {
+  res.status(mongoose.connection.readyState === 1 ? 200 : 503).json({ status: mongoose.connection.readyState === 1 ? 'online' : 'database unavailable', timestamp: new Date().toISOString() });
 });
+app.use('/api/auth', authRoutes);
+app.use('/api/flashcards', flashcardRoutes);
+app.use((err, req, res, next) => {
+  if (err.status === 400 || err.status === 413) return res.status(err.status).json({ message: 'Invalid request body.' });
+  console.error('Request failed:', err.name);
+  res.status(500).json({ message: 'Server error. Please try again.' });
+});
+
+async function start() {
+  if (!process.env.DB_URI || !process.env.JWT_SECRET || Buffer.byteLength(process.env.JWT_SECRET) < 32) {
+    throw new Error('Set DB_URI and a strong JWT_SECRET (at least 32 bytes) in backend/.env.');
+  }
+  await mongoose.connect(process.env.DB_URI);
+  await Promise.all([User.init(), Flashcard.init()]);
+  const port = Number(process.env.PORT || 5000);
+  app.listen(port, '127.0.0.1', () => console.log(`Backend running at http://localhost:${port}`));
+}
+start().catch(error => { console.error('Startup failed:', error.name); process.exit(1); });
