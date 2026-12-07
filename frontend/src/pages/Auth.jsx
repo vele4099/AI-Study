@@ -1,26 +1,41 @@
 import React, { useState } from "react";
 import logoImg from "../../assets/OIG2.png";
 import "./Auth.css";
+import api, { errorMessage } from "../api.js";
 
 export default function Auth({ onLogin }) {
   const [isSignUp, setIsSignUp] = useState(false);
   const [username, setUsername] = useState("");
+  const [email, setEmail] = useState("");
+  const [busy, setBusy] = useState(false);
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!username.trim() || !password.trim()) {
-      setError("Please enter both a username/email and password.");
+    if (busy) return;
+    if (!username.trim() || !password || (isSignUp && !email.trim())) {
+      setError("Please complete every field.");
       return;
     }
     setError("");
-    onLogin(username.trim());
+    setBusy(true);
+    try {
+      const response = isSignUp
+        ? await api.post("/auth/register", { username, email, password })
+        : await api.post("/auth/login", { identifier: username, password });
+      onLogin(response.data);
+    } catch (err) {
+      setError(errorMessage(err));
+    } finally {
+      setBusy(false);
+    }
   };
 
   const toggleMode = () => {
     setIsSignUp((prev) => !prev);
     setError("");
+    setPassword("");
   };
 
   return (
@@ -62,17 +77,22 @@ export default function Auth({ onLogin }) {
 
           <form onSubmit={handleSubmit} className="auth-form" noValidate>
             <div className="auth-field">
-              <label htmlFor="username">Username or Email</label>
+              <label htmlFor="username">{isSignUp ? "Username" : "Username or Email"}</label>
               <input
                 id="username"
                 type="text"
-                placeholder="Enter your username or email"
+                placeholder={isSignUp ? "Choose a username" : "Enter your username or email"}
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
                 autoComplete="username"
               />
             </div>
 
+            {isSignUp && <div className="auth-field">
+              <label htmlFor="email">Email</label>
+              <input id="email" type="email" value={email} onChange={e => setEmail(e.target.value)} autoComplete="email" />
+              <small>Use a password with at least 12 characters.</small>
+            </div>}
             <div className="auth-field">
               <div className="auth-label-row">
                 <label htmlFor="password">Password</label>
@@ -81,7 +101,7 @@ export default function Auth({ onLogin }) {
                     type="button"
                     className="auth-link-muted"
                     onClick={() =>
-                      setError("Password reset is disabled in guest/dev mode.")
+                      setError("Password reset is not implemented yet.")
                     }
                   >
                     Forgot Password?
@@ -104,14 +124,14 @@ export default function Auth({ onLogin }) {
               </p>
             )}
 
-            <button type="submit" className="auth-primary-btn">
-              {isSignUp ? "Create Account →" : "Sign In →"}
+            <button type="submit" disabled={busy} className="auth-primary-btn">
+              {busy ? "Please wait…" : isSignUp ? "Create Account →" : "Sign In →"}
             </button>
           </form>
 
           <p className="auth-switch">
             {isSignUp ? "Already have an account?" : "New here?"}{" "}
-            <button type="button" onClick={toggleMode}>
+            <button type="button" disabled={busy} onClick={toggleMode}>
               {isSignUp ? "Sign In" : "Create an Account"}
             </button>
           </p>
@@ -123,7 +143,8 @@ export default function Auth({ onLogin }) {
           <button
             type="button"
             className="auth-guest-btn"
-            onClick={() => onLogin("Guest")}
+            disabled={busy}
+            onClick={() => onLogin({ username: "Guest", guest: true })}
           >
             Continue as Guest
           </button>
