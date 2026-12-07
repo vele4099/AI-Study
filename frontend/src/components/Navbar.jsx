@@ -1,7 +1,7 @@
 import React from "react";
 import "./Navbar.css";
 
-export default function Navbar({ activePage, setActivePage }) {
+export default function Navbar({ activePage, setActivePage, onLogout }) {
   return (
     <nav className="navbar">
       <div className="navbar-brand">AI Study Deck</div>
@@ -42,6 +42,7 @@ export default function Navbar({ activePage, setActivePage }) {
             Account
           </a>
         </li>
+        <li><button type="button" onClick={onLogout}>Sign Out</button></li>
       </ul>
     </nav>
   );
