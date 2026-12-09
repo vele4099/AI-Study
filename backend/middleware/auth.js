@@ -18,12 +18,12 @@ export function startSession(res, user) {
 
 export async function requireAuth(req, res, next) {
   const token = req.cookies[cookieName];
-  if (!token) return res.status(401).json({ message: 'Please sign in.' });
+  if (!token) return res.status(401).json({ message: 'Unauthorized' });
   let claims;
   try {
     claims = jwt.verify(token, process.env.JWT_SECRET, { algorithms: ['HS256'], issuer, audience });
   } catch {
-    return res.status(401).json({ message: 'Session expired or invalid. Please sign in.' });
+    return res.status(401).json({ message: 'Session expired or authentication required' });
   }
   const user = await User.findById(claims.sub);
   if (!user) return res.status(401).json({ message: 'Account not found.' });
